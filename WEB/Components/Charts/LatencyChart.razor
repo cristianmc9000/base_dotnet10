@@ -1,0 +1,438 @@
+@* Gráficos de Latencia (Line Charts / Sparklines) - VERSIÓN MEJORADA *@
+
+<div class="latency-chart-container">
+    <div class="latency-header d-flex justify-content-between align-items-center mb-2">
+        <div>
+            <h6 class="mb-0 fw-bold d-flex align-items-center">
+                @SystemName
+                <span class="status-indicator ms-2 @(IsCurrentlyUp ? "status-up" : "status-down")">
+                    <i class="bi @(IsCurrentlyUp ? "bi-check-circle-fill" : "bi-x-circle-fill")"></i>
+                </span>
+            </h6>
+            <small class="text-muted">
+                @if (IsCurrentlyUp)
+                {
+                    <span>Tiempo de Respuesta</span>
+                }
+                else
+                {
+                    <span class="text-danger">Sistema Caído</span>
+                }
+            </small>
+        </div>
+        <div class="text-end">
+            @if (IsCurrentlyUp)
+            {
+                @if (HasApi)
+                {
+                    <div class="latency-metrics">
+                        <div class="current-latency @GetLatencyClass(CurrentLatency)">
+                            <small class="metric-label">WEB:</small> @CurrentLatency.ToString("N0")<small class="ms-1">ms</small>
+                        </div>
+                        <div class="current-latency @GetLatencyClass(CurrentApiLatency)">
+                            <small class="metric-label">API:</small> @CurrentApiLatency.ToString("N0")<small class="ms-1">ms</small>
+                        </div>
+                    </div>
+                    <small class="text-muted">Promedio: @AverageLatency.ToString("N0")ms / @AverageApiLatency.ToString("N0")ms</small>
+                }
+                else
+                {
+                    <div class="current-latency @GetLatencyClass(CurrentLatency)">
+                        @CurrentLatency.ToString("N0")<small class="ms-1">ms</small>
+                    </div>
+                    <small class="text-muted">Promedio: @AverageLatency.ToString("N0")ms</small>
+                }
+            }
+            else
+            {
+                <div class="current-latency latency-critical">
+                    OFFLINE
+                </div>
+                <small class="text-danger">Sin respuesta</small>
+            }
+        </div>
+    </div>
+    
+    <div class="sparkline-container" @ref="chartContainer">
+        <svg viewBox="0 0 100 60" preserveAspectRatio="none" class="sparkline-svg">
+            <defs>
+                <linearGradient id="gradient-web-@SystemId" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#17a2b8;stop-opacity:0.4" />
+                    <stop offset="50%" style="stop-color:#17a2b8;stop-opacity:0.2" />
+                    <stop offset="100%" style="stop-color:#17a2b8;stop-opacity:0.05" />
+                </linearGradient>
+                @if (HasApi)
+                {
+                    <linearGradient id="gradient-api-@SystemId" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#28a745;stop-opacity:0.4" />
+                        <stop offset="50%" style="stop-color:#28a745;stop-opacity:0.2" />
+                        <stop offset="100%" style="stop-color:#28a745;stop-opacity:0.05" />
+                    </linearGradient>
+                }
+            </defs>
+            
+            @if (LatencyPoints.Any())
+            {
+                @* Zonas de falla para WEB *@
+                @for (int i = 0; i < StatusPoints.Count; i++)
+                {
+                    if (!StatusPoints[i])
+                    {
+                        var startX = GetDowntimeStartX(i);
+                        var width = GetDowntimeWidth(i, StatusPoints);
+                        <rect x="@startX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                              y="0" 
+                              width="@width.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                              height="30" 
+                              fill="#dc3545" 
+                              opacity="0.25" 
+                              class="downtime-zone downtime-web"
+                              rx="1">
+                        </rect>
+                    }
+                }
+                
+                @* Zonas de falla para API (si existe) *@
+                @if (HasApi)
+                {
+                    @for (int i = 0; i < ApiStatusPoints.Count; i++)
+                    {
+                        if (!ApiStatusPoints[i])
+                        {
+                            var startX = GetDowntimeStartX(i);
+                            var width = GetDowntimeWidth(i, ApiStatusPoints);
+                            <rect x="@startX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                                  y="30" 
+                                  width="@width.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                                  height="30" 
+                                  fill="#ffc107" 
+                                  opacity="0.25" 
+                                  class="downtime-zone downtime-api"
+                                  rx="1">
+                            </rect>
+                        }
+                    }
+                }
+                
+                @* Área bajo la curva WEB *@
+                <path d="@GetAreaPath(LatencyPoints, StatusPoints, 0, 30)" 
+                      fill="url(#gradient-web-@SystemId)" 
+                      class="area-web">
+                </path>
+                
+                @* Línea principal WEB *@
+                <path d="@GetLinePath(LatencyPoints, StatusPoints, 0, 30)" 
+                      stroke="#17a2b8" 
+                      stroke-width="2.5" 
+                      fill="none" 
+                      class="sparkline-path web-line">
+                </path>
+                
+                @if (HasApi)
+                {
+                    @* Área bajo la curva API *@
+                    <path d="@GetAreaPath(ApiLatencyPoints, ApiStatusPoints, 30, 60)" 
+                          fill="url(#gradient-api-@SystemId)" 
+                          class="area-api">
+                    </path>
+                    
+                    @* Línea principal API *@
+                    <path d="@GetLinePath(ApiLatencyPoints, ApiStatusPoints, 30, 60)" 
+                          stroke="#28a745" 
+                          stroke-width="2.5" 
+                          fill="none" 
+                          class="sparkline-path api-line">
+                    </path>
+                }
+                
+                @* Puntos de datos WEB *@
+                @for (int i = 0; i < LatencyPoints.Count; i++)
+                {
+                    var point = GetSvgPoint(i, LatencyPoints, 0, 30);
+                    var isUp = i < StatusPoints.Count ? StatusPoints[i] : true;
+                    
+                    <circle
+                        cx="@point.X.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                        cy="@(isUp ? point.Y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) : "25")"
+                        r="@(isUp ? "2.5" : "3.5")"
+                        fill="@(isUp ? "#17a2b8" : "#dc3545")" 
+                        stroke="@(isUp ? "none" : "#fff")"
+                        stroke-width="@(isUp ? "0" : "1")"
+                        class="sparkline-point web-point @(isUp ? "" : "point-down")"
+                        title="@GetPointTooltip("WEB", LatencyPoints[i], i, isUp)">
+                    </circle>
+                }
+                
+                @* Puntos de datos API *@
+                @if (HasApi)
+                {
+                    @for (int i = 0; i < ApiLatencyPoints.Count; i++)
+                    {
+                        var point = GetSvgPoint(i, ApiLatencyPoints, 30, 60);
+                        var isUp = i < ApiStatusPoints.Count ? ApiStatusPoints[i] : true;
+                        
+                        <circle
+                            cx="@point.X.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                            cy="@(isUp ? point.Y.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) : "55")"
+                            r="@(isUp ? "2.5" : "3.5")"
+                            fill="@(isUp ? "#28a745" : "#ffc107")" 
+                            stroke="@(isUp ? "none" : "#fff")"
+                            stroke-width="@(isUp ? "0" : "1")"
+                            class="sparkline-point api-point @(isUp ? "" : "point-down")"
+                            title="@GetPointTooltip("API", ApiLatencyPoints[i], i, isUp)">
+                        </circle>
+                    }
+                }
+                
+                @* Línea divisoria entre WEB y API *@
+                @if (HasApi)
+                {
+                    <line x1="0" y1="30" x2="100" y2="30" 
+                          stroke="#e9ecef" stroke-width="1" stroke-dasharray="3,2" opacity="0.6" />
+                }
+                
+                @* Línea de umbral crítico *@
+                <line x1="0" y1="@GetThresholdY().ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                      x2="100" y2="@GetThresholdY().ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                      stroke="#dc3545" stroke-width="1" stroke-dasharray="4,4" opacity="0.6" class="threshold-line">
+                </line>
+            }
+            else
+            {
+                @* Estado sin datos *@
+                <g class="no-data-group">
+                    <text x="50" y="30" text-anchor="middle" fill="#6c757d" font-size="10">
+                        Sin datos disponibles
+                    </text>
+                </g>
+            }
+        </svg>
+    </div>
+    
+    <div class="latency-stats d-flex justify-content-between mt-2">
+        @if (HasApi)
+        {
+            <div class="stats-section">
+                <small class="text-muted">
+                    <span class="web-indicator">●</span> WEB: @LatencyPoints.Where((_, i) => i < StatusPoints.Count && StatusPoints[i]).DefaultIfEmpty(0).Min().ToString("N0")-@LatencyPoints.Where((_, i) => i < StatusPoints.Count && StatusPoints[i]).DefaultIfEmpty(0).Max().ToString("N0")ms
+                </small>
+            </div>
+            <div class="stats-section">
+                <small class="text-muted">
+                    <span class="api-indicator">●</span> API: @ApiLatencyPoints.Where((_, i) => i < ApiStatusPoints.Count && ApiStatusPoints[i]).DefaultIfEmpty(0).Min().ToString("N0")-@ApiLatencyPoints.Where((_, i) => i < ApiStatusPoints.Count && ApiStatusPoints[i]).DefaultIfEmpty(0).Max().ToString("N0")ms
+                </small>
+            </div>
+            @if (StatusPoints.Any() && ApiStatusPoints.Any())
+            {
+                var webUptime = StatusPoints.Count(s => s) * 100.0 / StatusPoints.Count;
+                var apiUptime = ApiStatusPoints.Count(s => s) * 100.0 / ApiStatusPoints.Count;
+                <small class="text-muted">
+                    <i class="bi bi-activity"></i> Uptime: @webUptime.ToString("N1")% / @apiUptime.ToString("N1")%
+                </small>
+            }
+        }
+        else
+        {
+            <small class="text-muted">
+                <i class="bi bi-arrow-down text-success"></i> Min: @MinLatency.ToString("N0")ms
+            </small>
+            <small class="text-muted">
+                <i class="bi bi-arrow-up text-danger"></i> Max: @MaxLatency.ToString("N0")ms
+            </small>
+            @if (StatusPoints.Any())
+            {
+                var uptimePercentage = StatusPoints.Count(s => s) * 100.0 / StatusPoints.Count;
+                <small class="text-muted">
+                    <i class="bi bi-activity"></i> Uptime: @uptimePercentage.ToString("N1")%
+                </small>
+            }
+        }
+    </div>
+</div>
+
+
+
+@code {
+    [Parameter] public string SystemName { get; set; } = "";
+    [Parameter] public int SystemId { get; set; }
+    [Parameter] public List<double> LatencyPoints { get; set; } = new();
+    [Parameter] public List<double> ApiLatencyPoints { get; set; } = new(); // Nuevo: latencias de API separadas
+    [Parameter] public List<bool> StatusPoints { get; set; } = new();
+    [Parameter] public List<bool> ApiStatusPoints { get; set; } = new(); // Nuevo: estados de API separados
+    [Parameter] public double CurrentLatency { get; set; }
+    [Parameter] public double CurrentApiLatency { get; set; } = 0; // Nuevo: latencia actual de API
+    [Parameter] public double AverageLatency { get; set; }
+    [Parameter] public double AverageApiLatency { get; set; } = 0; // Nuevo: latencia promedio de API
+    [Parameter] public double CriticalThreshold { get; set; } = 1000;
+    [Parameter] public bool IsCurrentlyUp { get; set; } = true;
+    [Parameter] public bool HasApi { get; set; } = false; // Nuevo: indica si tiene API
+
+    private ElementReference chartContainer;
+    private double MinLatency => LatencyPoints.Any() ? LatencyPoints.Min() : 0;
+    private double MaxLatency => LatencyPoints.Any() ? LatencyPoints.Max() : 0;
+
+    private string GetLatencyClass(double latency)
+    {
+        return latency switch
+        {
+            <= 200 => "latency-excellent",
+            <= 500 => "latency-good",
+            <= 1000 => "latency-warning",
+            _ => "latency-critical"
+        };
+    }
+
+    private double GetThresholdY()
+    {
+        // Para sistemas con API, mostrar el umbral en la sección WEB (mitad superior)
+        if (HasApi)
+        {
+            if (!LatencyPoints.Any()) return 15;
+            var height = 30;
+            var padding = 2;
+            var minVal = LatencyPoints.Min();
+            var maxVal = LatencyPoints.Max();
+            
+            if (maxVal == minVal) return 15;
+            
+            var normalizedY = (CriticalThreshold - minVal) / (maxVal - minVal);
+            // Limitar el valor para evitar coordenadas extremas
+            normalizedY = Math.Max(0, Math.Min(1, normalizedY));
+            return height - padding - (normalizedY * (height - 2 * padding));
+        }
+        else
+        {
+            if (!LatencyPoints.Any()) return 30;
+            var height = 60;
+            var padding = 5;
+            var normalizedY = (CriticalThreshold - MinLatency) / (MaxLatency - MinLatency);
+            // Limitar el valor para evitar coordenadas extremas
+            normalizedY = Math.Max(0, Math.Min(1, normalizedY));
+            return height - padding - (normalizedY * (height - 2 * padding));
+        }
+    }
+
+    private (double X, double Y) GetSvgPoint(int index, List<double> points, double yStart, double yEnd)
+    {
+        if (!points.Any()) return (0, (yStart + yEnd) / 2);
+        
+        var width = 100;
+        var height = yEnd - yStart;
+        var padding = 2;
+        
+        // Evitar división por cero cuando solo hay un punto
+        var x = points.Count == 1 ? width / 2 : (double)index / (points.Count - 1) * width;
+        var minVal = points.Min();
+        var maxVal = points.Max();
+        
+        if (maxVal == minVal) return (x, yStart + height / 2);
+        
+        var normalizedY = (points[index] - minVal) / (maxVal - minVal);
+        // Limitar el valor normalizado para evitar coordenadas extremas
+        normalizedY = Math.Max(0, Math.Min(1, normalizedY));
+        var y = yStart + height - padding - (normalizedY * (height - 2 * padding));
+        
+        // Asegurar que las coordenadas estén dentro de los límites
+        x = Math.Max(0, Math.Min(width, x));
+        y = Math.Max(yStart, Math.Min(yEnd, y));
+        
+        return (x, y);
+    }
+
+    private string GetLinePath(List<double> points, List<bool> statusPoints, double yStart, double yEnd)
+    {
+        if (!points.Any()) return "";
+        
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        var sb = new System.Text.StringBuilder();
+        bool pathStarted = false;
+        
+        for (int i = 0; i < points.Count; i++)
+        {
+            var isUp = i < statusPoints.Count ? statusPoints[i] : true;
+            if (!isUp) continue;
+            
+            var point = GetSvgPoint(i, points, yStart, yEnd);
+            
+            if (!pathStarted)
+            {
+                sb.Append($"M {point.X.ToString("F2", culture)} {point.Y.ToString("F2", culture)}");
+                pathStarted = true;
+            }
+            else
+            {
+                sb.Append($" L {point.X.ToString("F2", culture)} {point.Y.ToString("F2", culture)}");
+            }
+        }
+        
+        return sb.ToString();
+    }
+
+    private string GetAreaPath(List<double> points, List<bool> statusPoints, double yStart, double yEnd)
+    {
+        if (!points.Any()) return "";
+        
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        var sb = new System.Text.StringBuilder();
+        var upPoints = new List<(double X, double Y)>();
+        
+        for (int i = 0; i < points.Count; i++)
+        {
+            var isUp = i < statusPoints.Count ? statusPoints[i] : true;
+            if (isUp)
+            {
+                upPoints.Add(GetSvgPoint(i, points, yStart, yEnd));
+            }
+        }
+        
+        if (!upPoints.Any()) return "";
+        
+        sb.Append($"M {upPoints[0].X.ToString("F2", culture)} {upPoints[0].Y.ToString("F2", culture)}");
+        
+        for (int i = 1; i < upPoints.Count; i++)
+        {
+            sb.Append($" L {upPoints[i].X.ToString("F2", culture)} {upPoints[i].Y.ToString("F2", culture)}");
+        }
+        
+        sb.Append($" L {upPoints.Last().X.ToString("F2", culture)} {yEnd}");
+        sb.Append($" L {upPoints.First().X.ToString("F2", culture)} {yEnd} Z");
+        
+        return sb.ToString();
+    }
+
+    private double GetDowntimeStartX(int index)
+    {
+        if (!LatencyPoints.Any()) return 0;
+        // Evitar división por cero cuando solo hay un punto
+        return LatencyPoints.Count == 1 ? 50 : (double)index / (LatencyPoints.Count - 1) * 100;
+    }
+
+    private double GetDowntimeWidth(int startIndex, List<bool> statusPoints)
+    {
+        if (!LatencyPoints.Any()) return 0;
+        
+        int endIndex = startIndex;
+        while (endIndex < statusPoints.Count - 1 && !statusPoints[endIndex + 1])
+        {
+            endIndex++;
+        }
+        
+        var startX = GetDowntimeStartX(startIndex);
+        var endX = GetDowntimeStartX(endIndex + 1);
+        
+        return Math.Max(1, endX - startX);
+    }
+
+    private string GetPointTooltip(string service, double latency, int index, bool isUp)
+    {
+        var time = DateTime.Now.AddMinutes(-LatencyPoints.Count + index);
+        if (isUp)
+        {
+            return $"{service} - {time:HH:mm} - {latency:N0}ms";
+        }
+        else
+        {
+            return $"{service} - {time:HH:mm} - Sistema Caído";
+        }
+    }
+}

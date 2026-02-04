@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+
+<div class="login-page">
+    <main class="login-main">
+        @Body
+    </main>
+</div>
+
+<style>
+    .login-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-main {
+        width: 100%;
+        max-width: 400px;
+        padding: 20px;
+    }
+</style>

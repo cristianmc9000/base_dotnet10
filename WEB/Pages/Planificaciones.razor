@@ -1,0 +1,90 @@
+@page "/planificaciones"
+@attribute [Authorize]
+
+<PageTitle>Planificaciones - Sistema de Empleadores</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-calendar-check me-3 text-info"></i>
+                    Planificación de Entregas
+                </h2>
+                <button class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Nueva Planificación
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-calendar-week display-4 text-primary mb-3"></i>
+                    <h5 class="card-title">Planificación Semanal</h5>
+                    <p class="card-text">Programa entregas semanales de subsidios y paquetes nutricionales.</p>
+                    <button class="btn btn-outline-primary">Ver Calendario</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-calendar-month display-4 text-success mb-3"></i>
+                    <h5 class="card-title">Planificación Mensual</h5>
+                    <p class="card-text">Organiza la distribución mensual por regiones y empleadores.</p>
+                    <button class="btn btn-outline-success">Ver Resumen</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-geo-alt display-4 text-warning mb-3"></i>
+                    <h5 class="card-title">Por Ubicación</h5>
+                    <p class="card-text">Planifica entregas por zonas geográficas y rutas optimizadas.</p>
+                    <button class="btn btn-outline-warning">Ver Mapa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Planificaciones Recientes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Módulo en Desarrollo</strong><br>
+                        Esta sección permitirá planificar y programar las entregas de subsidios y paquetes nutricionales.
+                        Funcionalidades incluirán:
+                        <ul class="mt-2 mb-0">
+                            <li>Calendario de entregas programadas</li>
+                            <li>Optimización de rutas de distribución</li>
+                            <li>Asignación de recursos y personal</li>
+                            <li>Notificaciones automáticas a beneficiarias</li>
+                            <li>Seguimiento en tiempo real de entregas</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-center py-5">
+                        <i class="bi bi-calendar-check display-1 text-muted"></i>
+                        <h4 class="text-muted mt-3">Próximamente</h4>
+                        <p class="text-muted">Sistema inteligente de planificación de entregas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

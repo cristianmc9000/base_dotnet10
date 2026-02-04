@@ -1,0 +1,170 @@
+.latency-chart-container {
+    background: white;
+    border-radius: 10px;
+    padding: 18px;
+    border: 1px solid #e9ecef;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.latency-chart-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #17a2b8, #28a745);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.latency-chart-container:hover::before {
+    opacity: 1;
+}
+
+.latency-chart-container:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.current-latency {
+    font-size: 1.2rem;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.latency-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.latency-metrics .current-latency {
+    font-size: 1rem;
+}
+
+.metric-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0.8;
+}
+
+.stats-section {
+    flex: 1;
+    text-align: center;
+}
+
+.web-indicator {
+    color: #17a2b8;
+    font-size: 1.2em;
+    text-shadow: 0 0 3px rgba(23, 162, 184, 0.3);
+}
+
+.api-indicator {
+    color: #28a745;
+    font-size: 1.2em;
+    text-shadow: 0 0 3px rgba(40, 167, 69, 0.3);
+}
+
+.status-indicator {
+    font-size: 0.8rem;
+    transition: all 0.3s ease;
+}
+
+.status-up { 
+    color: #28a745; 
+    text-shadow: 0 0 5px rgba(40, 167, 69, 0.3);
+}
+
+.status-down { 
+    color: #dc3545;
+    animation: pulse-red 1.5s infinite;
+}
+
+.latency-excellent { 
+    color: #28a745; 
+}
+
+.latency-good { 
+    color: #17a2b8; 
+}
+
+.latency-warning { 
+    color: #ffc107; 
+}
+
+.latency-critical { 
+    color: #dc3545;
+    animation: pulse-red 2s infinite;
+}
+
+.sparkline-container {
+    position: relative;
+    height: 60px;
+    margin: 12px 0;
+}
+
+.sparkline-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.sparkline-path {
+    transition: all 0.3s ease;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1));
+}
+
+.web-line:hover {
+    stroke: #138496;
+    stroke-width: 3;
+}
+
+.api-line:hover {
+    stroke: #1e7e34;
+    stroke-width: 3;
+}
+
+.sparkline-point {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.sparkline-point:hover {
+    r: 5;
+    filter: drop-shadow(0 0 3px currentColor);
+}
+
+.point-down {
+    animation: pulse-red 2s infinite;
+}
+
+.downtime-zone {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.downtime-zone:hover {
+    opacity: 0.4 !important;
+}
+
+.threshold-line {
+    transition: opacity 0.3s ease;
+}
+
+.latency-chart-container:hover .threshold-line {
+    opacity: 0.8;
+}
+
+/* Animaciones */
+@keyframes pulse-red {
+    0%, 100% { 
+        opacity: 1; 
+    }
+    50% { 
+        opacity: 0.6; 
+    }
+}

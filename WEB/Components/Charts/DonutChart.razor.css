@@ -1,0 +1,111 @@
+.donut-chart-container {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e9ecef;
+    text-align: center;
+    transition: box-shadow 0.3s ease;
+}
+
+.donut-chart-container:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.donut-svg {
+    max-width: 100%;
+    height: auto;
+}
+
+.donut-segment {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.donut-segment:hover {
+    stroke-width: 25;
+}
+
+.center-text-group {
+    animation: fadeInScale 1s ease-out 0.5s both;
+}
+
+.donut-main-text {
+    font-size: 24px;
+    font-weight: bold;
+    fill: #343a40;
+    transition: all 0.3s ease;
+}
+
+.donut-sub-text {
+    font-size: 12px;
+    fill: #6c757d;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.legend-item {
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.legend-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(3px);
+}
+
+.legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    margin-right: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.legend-item:hover .legend-color {
+    transform: scale(1.2);
+}
+
+/* Animaciones */
+@keyframes fadeInScale {
+    from { 
+        opacity: 0; 
+        transform: scale(0.8); 
+    }
+    to { 
+        opacity: 1; 
+        transform: scale(1); 
+    }
+}
+
+@keyframes drawSegment-0 {
+    from { stroke-dashoffset: 440; }
+    to { stroke-dashoffset: 220; }
+}
+
+@keyframes drawSegment-1 {
+    from { stroke-dashoffset: 440; }
+    to { stroke-dashoffset: 220; }
+}
+
+/* Estados hover para leyenda */
+.legend-0.hovered {
+    background-color: #f8f9fa;
+    transform: translateX(3px);
+}
+
+.segment-0.hovered {
+    stroke-width: 25;
+}
+
+.legend-1.hovered {
+    background-color: #f8f9fa;
+    transform: translateX(3px);
+}
+
+.segment-1.hovered {
+    stroke-width: 25;
+}

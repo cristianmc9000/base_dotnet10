@@ -1,0 +1,181 @@
+@page "/empleadores"
+@using Application.DTOs
+@using Application.Features.Empleadores.Commands
+@using WEB.Services
+@using WEB.Models
+@inject EmpleadoresService EmpleadoresService
+@inject IJSRuntime JSRuntime
+@attribute [Authorize]
+
+<PageTitle>Empleadores</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Gestión de Empleadores</h2>
+                <button class="btn btn-primary" @onclick="ShowCreateModal">
+                    <i class="bi bi-plus-circle"></i> Nuevo Empleador
+                </button>
+            </div>
+
+            @if (loading)
+            {
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            }
+            else if (empleadores.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Razón Social</th>
+                                <th>NIT</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Empleados</th>
+                                <th>Estado</th>
+                                <th>Fecha Creación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var empleador in empleadores)
+                            {
+                                <tr>
+                                    <td>@empleador.RazonSocial</td>
+                                    <td>@empleador.Nit</td>
+                                    <td>@empleador.Email</td>
+                                    <td>@empleador.Telefono</td>
+                                    <td>
+                                        <span class="badge bg-info">@empleador.TotalEmpleados</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge @(empleador.Estado ? "bg-success" : "bg-danger")">
+                                            @(empleador.Estado ? "Activo" : "Inactivo")
+                                        </span>
+                                    </td>
+                                    <td>@empleador.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> No hay empleadores registrados.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal para crear empleador -->
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nuevo Empleador</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <EditForm Model="newEmpleadorModel" OnValidSubmit="CreateEmpleador">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Razón Social *</label>
+                        <InputText @bind-Value="newEmpleadorModel.RazonSocial" class="form-control" />
+                        <ValidationMessage For="@(() => newEmpleadorModel.RazonSocial)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">NIT *</label>
+                        <InputText @bind-Value="newEmpleadorModel.Nit" class="form-control" />
+                        <ValidationMessage For="@(() => newEmpleadorModel.Nit)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <InputText @bind-Value="newEmpleadorModel.Email" class="form-control" type="email" />
+                        <ValidationMessage For="@(() => newEmpleadorModel.Email)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Teléfono</label>
+                        <InputText @bind-Value="newEmpleadorModel.Telefono" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Dirección</label>
+                        <InputTextArea @bind-Value="newEmpleadorModel.Direccion" class="form-control" rows="3" />
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" disabled="@creating">
+                            @if (creating)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                            }
+                            Crear Empleador
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<EmpleadorDto> empleadores = new();
+    private bool loading = true;
+    private bool creating = false;
+    private CreateEmpleadorModel newEmpleadorModel = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEmpleadores();
+    }
+
+    private async Task LoadEmpleadores()
+    {
+        loading = true;
+        empleadores = await EmpleadoresService.GetEmpleadoresAsync();
+        loading = false;
+    }
+
+    private async Task ShowCreateModal()
+    {
+        newEmpleadorModel = new CreateEmpleadorModel();
+        await JSRuntime.InvokeVoidAsync("eval", "new bootstrap.Modal(document.getElementById('createModal')).show()");
+    }
+
+    private async Task CreateEmpleador()
+    {
+        creating = true;
+        
+        var command = new CreateEmpleadorCommand(
+            newEmpleadorModel.RazonSocial,
+            newEmpleadorModel.Nit,
+            newEmpleadorModel.Email,
+            newEmpleadorModel.Telefono,
+            newEmpleadorModel.Direccion
+        );
+        
+        var result = await EmpleadoresService.CreateEmpleadorAsync(command);
+        
+        if (result != null)
+        {
+            await JSRuntime.InvokeVoidAsync("eval", "bootstrap.Modal.getInstance(document.getElementById('createModal')).hide()");
+            await LoadEmpleadores();
+        }
+        
+        creating = false;
+    }
+}

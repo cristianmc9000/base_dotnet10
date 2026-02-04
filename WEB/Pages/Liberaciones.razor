@@ -1,0 +1,175 @@
+@page "/liberaciones"
+@attribute [Authorize]
+
+<PageTitle>Liberaciones - Sistema de Empleadores</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-unlock me-3 text-primary"></i>
+                    Centro de Liberaciones
+                </h2>
+                <button class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Nueva Liberación
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-cash-coin display-4 text-success mb-3"></i>
+                    <h5 class="card-title">Subsidios Pendientes</h5>
+                    <h3 class="text-success">24</h3>
+                    <p class="card-text">Subsidios listos para liberación</p>
+                    <button class="btn btn-success btn-sm">Procesar</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-hourglass-split display-4 text-warning mb-3"></i>
+                    <h5 class="card-title">En Proceso</h5>
+                    <h3 class="text-warning">8</h3>
+                    <p class="card-text">Liberaciones en curso</p>
+                    <button class="btn btn-warning btn-sm">Ver Estado</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-check-circle display-4 text-info mb-3"></i>
+                    <h5 class="card-title">Completadas Hoy</h5>
+                    <h3 class="text-info">15</h3>
+                    <p class="card-text">Liberaciones exitosas</p>
+                    <button class="btn btn-info btn-sm">Ver Detalles</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-exclamation-triangle display-4 text-danger mb-3"></i>
+                    <h5 class="card-title">Con Errores</h5>
+                    <h3 class="text-danger">2</h3>
+                    <p class="card-text">Requieren atención</p>
+                    <button class="btn btn-danger btn-sm">Revisar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-task me-2"></i>
+                        Cola de Liberaciones
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Beneficiaria</th>
+                                    <th>Tipo</th>
+                                    <th>Monto</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>María González</strong><br>
+                                            <small class="text-muted">CI: 12345678</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-info">Maternidad</span></td>
+                                    <td><strong>Bs. 2,500</strong></td>
+                                    <td><span class="badge bg-success">Listo</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary">Liberar</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>Ana Rodríguez</strong><br>
+                                            <small class="text-muted">CI: 87654321</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-warning">Lactancia</span></td>
+                                    <td><strong>Bs. 1,800</strong></td>
+                                    <td><span class="badge bg-warning">Validando</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-secondary" disabled>Pendiente</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>Carmen López</strong><br>
+                                            <small class="text-muted">CI: 11223344</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-info">Maternidad</span></td>
+                                    <td><strong>Bs. 2,500</strong></td>
+                                    <td><span class="badge bg-success">Listo</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary">Liberar</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Información del Módulo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Módulo en Desarrollo</strong><br>
+                        Esta sección permitirá procesar y liberar los subsidios aprobados.
+                        Funcionalidades incluirán:
+                        <ul class="mt-2 mb-0">
+                            <li>Procesamiento automático de subsidios</li>
+                            <li>Integración con sistemas bancarios</li>
+                            <li>Notificaciones a beneficiarias</li>
+                            <li>Seguimiento de transferencias</li>
+                            <li>Reportes de liberaciones</li>
+                            <li>Auditoría de pagos</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-center py-3">
+                        <i class="bi bi-unlock display-4 text-muted"></i>
+                        <h6 class="text-muted mt-2">Próximamente</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

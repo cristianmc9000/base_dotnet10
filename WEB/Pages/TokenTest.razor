@@ -1,0 +1,200 @@
+@page "/token-test"
+@using WEB.Services
+@inject TokenExpirationService TokenExpirationService
+@inject IJSRuntime JSRuntime
+@inject HttpClient HttpClient
+
+<PageTitle>Test de Expiración de Token</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Test de Expiración de Token JWT</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tiempo restante hasta expiración:</label>
+                        <div class="alert alert-info">
+                            @if (timeUntilExpiration.HasValue)
+                            {
+                                if (timeUntilExpiration.Value > TimeSpan.Zero)
+                                {
+                                    <strong>@timeUntilExpiration.Value.ToString(@"hh\:mm\:ss")</strong>
+                                    <small class="text-muted"> (horas:minutos:segundos)</small>
+                                }
+                                else
+                                {
+                                    <strong class="text-danger">Token expirado</strong>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-warning">No hay token o error al leer</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <button class="btn btn-primary me-2" @onclick="CheckTokenExpiration">
+                            <i class="bi bi-clock"></i> Verificar Expiración
+                        </button>
+
+                        <button class="btn btn-warning me-2" @onclick="StartMonitoring">
+                            <i class="bi bi-play"></i> Iniciar Monitoreo
+                        </button>
+
+                        <button class="btn btn-info me-2" @onclick="ShowTokenInfo">
+                            <i class="bi bi-info-circle"></i> Info del Token
+                        </button>
+
+                        <button class="btn btn-secondary" @onclick="CheckApiConfig">
+                            <i class="bi bi-server"></i> Config API
+                        </button>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(tokenInfo))
+                    {
+                        <div class="alert alert-secondary">
+                            <h6>Información del Token:</h6>
+                            <pre>@tokenInfo</pre>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(apiConfigInfo))
+                    {
+                        <div class="alert alert-info">
+                            <h6>Configuración del API:</h6>
+                            <pre>@apiConfigInfo</pre>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private TimeSpan? timeUntilExpiration;
+    private string tokenInfo = "";
+    private string apiConfigInfo = "";
+    private Timer? refreshTimer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CheckTokenExpiration();
+
+        // Actualizar cada 30 segundos
+        refreshTimer = new Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+    {
+    await CheckTokenExpiration();
+    StateHasChanged();
+            });
+        }, null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+    }
+
+    private async Task CheckTokenExpiration()
+    {
+        try
+        {
+            timeUntilExpiration = await TokenExpirationService.GetTimeUntilExpirationAsync();
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("console.error", $"Error al verificar expiración: {ex.Message}");
+        }
+    }
+
+    private async Task StartMonitoring()
+    {
+        try
+        {
+            await TokenExpirationService.StartMonitoringAsync();
+            await JSRuntime.InvokeVoidAsync("showAlert", "Monitoreo de expiración iniciado", "success");
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("showAlert", $"Error al iniciar monitoreo: {ex.Message}", "error");
+        }
+    }
+
+    private async Task ShowTokenInfo()
+    {
+        try
+        {
+            var token = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "authToken");
+            if (!string.IsNullOrEmpty(token))
+            {
+                var handler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
+                var jsonToken = handler.ReadJwtToken(token);
+
+                var exp = jsonToken.Claims.FirstOrDefault(c => c.Type == "exp")?.Value;
+                var iat = jsonToken.Claims.FirstOrDefault(c => c.Type == "iat")?.Value;
+                var user = jsonToken.Claims.FirstOrDefault(c => c.Type == "unique_name")?.Value;
+
+                if (long.TryParse(exp, out long expUnix))
+                {
+                    var expTime = DateTimeOffset.FromUnixTimeSeconds(expUnix);
+                    tokenInfo = $"Usuario: {user}\n";
+                    tokenInfo += $"Expira: {expTime.ToLocalTime():yyyy-MM-dd HH:mm:ss}\n";
+                    tokenInfo += $"Duración configurada: 8 horas\n";
+                    tokenInfo += $"Tiempo restante: {timeUntilExpiration?.ToString(@"hh\:mm\:ss") ?? "N/A"}";
+                }
+            }
+            else
+            {
+                tokenInfo = "No hay token en localStorage";
+            }
+        }
+        catch (Exception ex)
+        {
+            tokenInfo = $"Error al leer token: {ex.Message}";
+        }
+    }
+
+    private async Task CheckApiConfig()
+    {
+        try
+        {
+            var response = await HttpClient.GetAsync("api/Auth/jwt-config");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                var config = System.Text.Json.JsonSerializer.Deserialize<ApiConfigResponse>(content, new
+                System.Text.Json.JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                apiConfigInfo = $"Duración configurada: {config.DurationInHours} horas\n";
+                apiConfigInfo += $"Issuer: {config.Issuer}\n";
+                apiConfigInfo += $"Audience: {config.Audience}\n";
+                apiConfigInfo += $"Config cargada: {config.ConfigLoadedAt:yyyy-MM-dd HH:mm:ss}";
+            }
+            else
+            {
+                apiConfigInfo = $"Error al obtener configuración: {response.StatusCode}";
+            }
+        }
+        catch (Exception ex)
+        {
+            apiConfigInfo = $"Error: {ex.Message}";
+        }
+    }
+
+    public void Dispose()
+    {
+        refreshTimer?.Dispose();
+    }
+    public class ApiConfigResponse
+    {
+        public int DurationInHours { get; set; }
+        public string Issuer { get; set; } = "";
+        public string Audience { get; set; } = "";
+        public DateTime ConfigLoadedAt { get; set; }
+    }
+}
+

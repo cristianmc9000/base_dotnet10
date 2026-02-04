@@ -1,0 +1,99 @@
+﻿@inject AuthService AuthService
+@inject NavigationManager Nav
+
+<div class="top-row ps-3 navbar navbar-empleadores">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">
+            <i class="bi bi-people-fill me-2"></i>
+            Empleadores
+        </a>
+        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</div>
+
+<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
+    <nav class="nav flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="dashboard" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill" aria-hidden="true"></span> Dashboard
+            </NavLink>
+        </div>
+        
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="empleadores">
+                <span class="bi bi-building" aria-hidden="true"></span> Empleadores
+            </NavLink>
+        </div>
+        
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="empleados">
+                <span class="bi bi-people" aria-hidden="true"></span> Empleados
+            </NavLink>
+        </div>
+        
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="beneficiarias">
+                <span class="bi bi-heart-fill" aria-hidden="true"></span> Beneficiarias
+            </NavLink>
+        </div>
+        
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="planificaciones">
+                <span class="bi bi-calendar-check" aria-hidden="true"></span> Planificaciones
+            </NavLink>
+        </div>
+        
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="paquetes">
+                <span class="bi bi-box-seam" aria-hidden="true"></span> Paquetes
+            </NavLink>
+        </div>
+        
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="validaciones">
+                <span class="bi bi-check-circle" aria-hidden="true"></span> Validaciones
+            </NavLink>
+        </div>
+        
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="liberaciones">
+                <span class="bi bi-unlock" aria-hidden="true"></span> Liberaciones
+            </NavLink>
+        </div>
+        
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="reportes">
+                <span class="bi bi-graph-up" aria-hidden="true"></span> Reportes
+            </NavLink>
+        </div>
+        
+        <!-- Separador -->
+        <hr class="nav-divider" />
+        
+        <!-- Botón de cerrar sesión -->
+        <div class="nav-item px-3">
+            <button class="nav-link logout-btn" @onclick="HandleLogout">
+                <span class="bi bi-box-arrow-right" aria-hidden="true"></span> Cerrar Sesión
+            </button>
+        </div>
+    </nav>
+</div>
+
+@code {
+    private bool collapseNavMenu = true;
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+
+    private async Task HandleLogout()
+    {
+        await AuthService.Logout();
+        Nav.NavigateTo("/login");
+    }
+}

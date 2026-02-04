@@ -1,0 +1,23 @@
+﻿@page "/"
+@inject NavigationManager Nav
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthProvider
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity is not null && user.Identity.IsAuthenticated)
+        {
+            // Si está autenticado, va al dashboard
+            Nav.NavigateTo("/dashboard");
+        }
+        else
+        {
+            // Si no está autenticado, va al login
+            Nav.NavigateTo("/login");
+        }
+    }
+}

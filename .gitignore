@@ -1,0 +1,182 @@
+# Created by https://www.toptal.com/developers/gitignore/api/dotnetcore
+# Edit at https://www.toptal.com/developers/gitignore?templates=dotnetcore
+
+# Carpeta bin y obj generada por la compilación
+bin/
+obj/
+
+# Archivos de respaldo generados por Visual Studio
+[Tt]humbs.db
+*.suo
+*.user
+*.suo
+*.user
+*.sln.docstates
+
+# Carpeta de dependencias de NuGet
+packages/
+
+# Carpeta de archivos de usuario generados por Visual Studio
+.vscode/
+.vs/
+.vs/ProjectEvaluation/
+.vs/SolServer/
+_resharper/
+_ReSharper/
+
+# Carpeta de publicación de Blazor
+bin/Debug/net5.0/publish/
+
+# Carpeta de archivos temporales de Visual Studio
+[Tt]emp/
+[Tt]est[Rr]esults/
+
+# Archivos y carpetas específicos de Visual Studio (ajusta según tus necesidades)
+*.suo
+*.user
+*.suo
+*.user
+*.vscode
+*.vs
+*.userprefs
+
+# Archivos de configuración específicos de Rider (ajusta según tus necesidades)
+.idea/
+*.sln.iml
+*.iml
+
+# Carpeta de caché de Rider
+.idea/cache/
+.idea/libraries/
+
+# Carpeta de análisis de Rider
+.idea/dictionaries/
+
+# Carpeta de análisis de ReSharper
+_ReSharper/
+
+# Carpeta de registro de ReSharper
+Logs/
+
+# Carpeta de archivos de respaldo de Rider
+.idea/backup/
+
+# Carpeta de datos de usuario de Rider
+.idea/shelf/
+
+# Archivos de Visual Studio Code
+.vscode/
+
+# Carpeta de caché de Visual Studio Code
+.vscode-server/
+
+# Carpeta de archivos de respaldo de Visual Studio Code
+.history/
+
+# Carpeta de caché de Rider
+.idea/
+.idea/contentRevisions/
+
+# Carpeta de caché de Rider (varía según la versión)
+.idea/caches/
+
+# Carpeta de registros de Rider
+.idea/log/
+
+# Carpeta de caché de Rider
+.idea/snapshots/
+
+# Carpeta de caché de Rider
+.idea/www/
+
+# Carpeta de archivos generados por Rider
+.idea/ExternalAnnotations/
+
+# Carpeta de caché de ReSharper
+.idea/inspectionSever/
+.idea/codeStyles/
+.idea/dotSettings/
+.idea/repositories.xml
+.idea/quickl.xml
+.idea/vcs.xml
+.idea/vcsHistory.xml
+
+# Carpeta de datos de usuario de Rider
+.idea/usage.statistics.xml
+.idea/danpot.xml
+.idea/aspnetCertificates.xml
+.idea/deployment.xml
+.idea/jetbrains.resharper.user.msi.silent.install.xml
+.idea/teamcity.ui.json
+.idea/teamcity.resharper.xml
+
+# Carpeta de caché de Rider
+.idea/.name
+
+# Carpeta de caché de Rider
+.idea/riderUserSettings.xml
+
+# Carpeta de configuración de Rider
+.idea/vcs.xml
+.idea/vcsHistory.xml
+
+# Carpeta de configuración de Rider
+.idea/codeStyles/
+.idea/dotSettings/
+.idea/quickl.xml
+.idea/repositories.xml
+
+# Carpeta de configuración de Rider
+.idea/teamcity.ui.json
+.idea/teamcity.resharper.xml
+
+# Carpeta de configuración de Rider
+.idea/usage.statistics.xml
+.idea/danpot.xml
+.idea/aspnetCertificates.xml
+.idea/deployment.xml
+.idea/jetbrains.resharper.user.msi.silent.install.xml
+
+# Carpeta de archivos de usuario de Rider
+.idea/webServers.xml
+.idea/userEncodings.xml
+.idea/vcsdirectorymapping.xml
+.idea/cws/index.xml
+.idea/scope/index.xml
+.idea/changes/index.xml
+.idea/tasks/index.xml
+.idea/breakpoints.xml
+.idea/runConfigurations.xml
+.idea/misc.xml
+
+# Carpeta de caché de Rider
+.idea/caches/
+
+# Carpeta de caché de Rider
+.idea/history/
+
+# Carpeta de caché de Rider
+.idea/snapshots/
+.idea/www/
+.idea/ExternalAnnotations/
+
+# Carpeta de caché de ReSharper
+_ReSharper/
+
+# Carpeta de archivos de configuración de ReSharper
+_ReSharper.GlobalSettings
+
+# Carpeta de registros de ReSharper
+Logs/
+
+.vs/App/v17/.suo
+*.dll
+*.dll
+*.pdb
+
+API/obj/
+CORE/Application/obj/
+CORE/Domain/obj/
+WEB/obj/
+API/appsettings.json
+global.json

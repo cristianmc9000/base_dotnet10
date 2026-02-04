@@ -1,0 +1,87 @@
+@if (IsVisible)
+{
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11000;">
+        <div class="toast show align-items-center @GetSnackbarClass()" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center">
+                    <i class="@GetIconClass() me-2"></i>
+                    @Message
+                </div>
+                <button type="button" class="btn-close @GetCloseButtonClass() me-2 m-auto" @onclick="Hide" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsVisible { get; set; } = false;
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public string SnackbarType { get; set; } = "info"; // info, success, warning, error
+    [Parameter] public int Duration { get; set; } = 4000; // Duración en milisegundos
+
+    private Timer? _timer;
+
+    public void Show(string message, string type = "info", int duration = 4000)
+    {
+        Message = message;
+        SnackbarType = type;
+        Duration = duration;
+        IsVisible = true;
+        StateHasChanged();
+
+        // Auto-hide después del tiempo especificado
+        _timer?.Dispose();
+        _timer = new Timer(AutoHide, null, duration, Timeout.Infinite);
+    }
+
+    public void Hide()
+    {
+        IsVisible = false;
+        _timer?.Dispose();
+        StateHasChanged();
+    }
+
+    private void AutoHide(object? state)
+    {
+        InvokeAsync(() =>
+        {
+            Hide();
+        });
+    }
+
+    private string GetSnackbarClass()
+    {
+        return SnackbarType switch
+        {
+            "success" => "text-bg-success",
+            "warning" => "text-bg-warning",
+            "error" => "text-bg-danger",
+            _ => "text-bg-primary"
+        };
+    }
+
+    private string GetIconClass()
+    {
+        return SnackbarType switch
+        {
+            "success" => "bi bi-check-circle-fill",
+            "warning" => "bi bi-exclamation-triangle-fill",
+            "error" => "bi bi-x-circle-fill",
+            _ => "bi bi-info-circle-fill"
+        };
+    }
+
+    private string GetCloseButtonClass()
+    {
+        return SnackbarType switch
+        {
+            "warning" => "",
+            _ => "btn-close-white"
+        };
+    }
+
+    public void Dispose()
+    {
+        _timer?.Dispose();
+    }
+}

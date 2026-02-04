@@ -1,0 +1,25 @@
+@namespace WEB.Components
+@using WEB.Services
+@inject TokenExpirationService TokenExpirationService
+@inject ILogger<TokenExpirationInitializer> Logger
+@implements IDisposable
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Logger.LogInformation("Inicializando monitoreo de expiración de token");
+            await TokenExpirationService.StartMonitoringAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error al inicializar monitoreo de token");
+        }
+    }
+
+    public void Dispose()
+    {
+        TokenExpirationService?.Dispose();
+    }
+}

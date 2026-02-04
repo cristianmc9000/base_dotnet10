@@ -1,0 +1,18 @@
+namespace Application.DTOs;
+
+public class EmpleadoDto
+{
+    public int Id { get; set; }
+    public string Nombres { get; set; } = string.Empty;
+    public string Apellidos { get; set; } = string.Empty;
+    public string NombreCompleto => $"{Nombres} {Apellidos}";
+    public string Ci { get; set; } = string.Empty;
+    public string? Email { get; set; }
+    public string? Telefono { get; set; }
+    public DateTime FechaIngreso { get; set; }
+    public decimal Salario { get; set; }
+    public string Cargo { get; set; } = string.Empty;
+    public bool Estado { get; set; }
+    public int EmpleadorId { get; set; }
+    public string EmpleadorRazonSocial { get; set; } = string.Empty;
+}

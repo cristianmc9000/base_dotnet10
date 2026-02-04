@@ -1,0 +1,33 @@
+﻿@using WEB.Components
+
+<CascadingAuthenticationState>
+    <TokenExpirationInitializer />
+    <Router AppAssembly="@typeof(Program).Assembly">
+        <Found Context="routeData">
+            @* Este componente es el que revisa el atributo [Authorize] *@
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                <NotAuthorized>
+                    @* Lo que ve el usuario si intenta entrar sin permiso *@
+                    <div class="container mt-5">
+                        <div class="alert alert-warning">
+                            <h4>Acceso Denegado</h4>
+                            <p>No tienes permiso para ver esta página. Por favor, inicia sesión.</p>
+                            <a href="/login" class="btn btn-primary">Ir al Login</a>
+                        </div>
+                    </div>
+                </NotAuthorized>
+                <Authorizing>
+                    @* Lo que se ve mientras Blazor verifica el token *@
+                    <p>Comprobando autorización...</p>
+                </Authorizing>
+            </AuthorizeRouteView>
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+        <NotFound>
+            <PageTitle>Not found</PageTitle>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <p role="alert">Lo siento, no hay nada en esta dirección.</p>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>

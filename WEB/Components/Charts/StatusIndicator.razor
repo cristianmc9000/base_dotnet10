@@ -1,0 +1,36 @@
+@* Componente de Indicadores de Estado (Semáforos) *@
+
+<div class="status-indicator d-flex align-items-center">
+    <div class="status-dot @GetStatusClass()" title="@GetStatusText()"></div>
+    <span class="ms-2 fw-medium">@SystemName</span>
+    @if (ShowLatency)
+    {
+        <span class="ms-auto text-muted small">@Latency.ToString("N0")ms</span>
+    }
+</div>
+
+<style>
+    
+</style>
+
+@code {
+    [Parameter] public string SystemName { get; set; } = "";
+    [Parameter] public bool IsUp { get; set; }
+    [Parameter] public double Latency { get; set; }
+    [Parameter] public bool ShowLatency { get; set; } = true;
+    [Parameter] public double LatencyThreshold { get; set; } = 500; // ms
+
+    private string GetStatusClass()
+    {
+        if (!IsUp) return "status-down";
+        if (Latency > LatencyThreshold) return "status-degraded";
+        return "status-up";
+    }
+
+    private string GetStatusText()
+    {
+        if (!IsUp) return "Sistema Caído";
+        if (Latency > LatencyThreshold) return "Sistema Degradado";
+        return "Sistema Operativo";
+    }
+}

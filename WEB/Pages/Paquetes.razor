@@ -1,0 +1,102 @@
+@page "/paquetes"
+@attribute [Authorize]
+
+<PageTitle>Paquetes - Sistema de Empleadores</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-box-seam me-3 text-warning"></i>
+                    Gestión de Paquetes
+                </h2>
+                <button class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Nuevo Paquete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-heart-pulse display-4 text-danger mb-3"></i>
+                    <h5 class="card-title">Paquete Maternidad</h5>
+                    <p class="card-text">Suplementos nutricionales para madres embarazadas.</p>
+                    <span class="badge bg-success">Activo</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-droplet display-4 text-info mb-3"></i>
+                    <h5 class="card-title">Paquete Lactancia</h5>
+                    <p class="card-text">Complementos nutricionales para madres lactantes.</p>
+                    <span class="badge bg-success">Activo</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-apple display-4 text-success mb-3"></i>
+                    <h5 class="card-title">Paquete Básico</h5>
+                    <p class="card-text">Alimentos básicos y suplementos esenciales.</p>
+                    <span class="badge bg-warning">En Revisión</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-star display-4 text-primary mb-3"></i>
+                    <h5 class="card-title">Paquete Premium</h5>
+                    <p class="card-text">Paquete completo con suplementos especializados.</p>
+                    <span class="badge bg-info">Planificado</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-check me-2"></i>
+                        Inventario de Paquetes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Módulo en Desarrollo</strong><br>
+                        Esta sección permitirá gestionar los diferentes tipos de paquetes nutricionales y de apoyo.
+                        Funcionalidades incluirán:
+                        <ul class="mt-2 mb-0">
+                            <li>Catálogo de paquetes disponibles</li>
+                            <li>Control de inventario y stock</li>
+                            <li>Composición nutricional de cada paquete</li>
+                            <li>Costos y presupuestos por paquete</li>
+                            <li>Historial de entregas por tipo de paquete</li>
+                            <li>Proveedores y cadena de suministro</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-center py-5">
+                        <i class="bi bi-box-seam display-1 text-muted"></i>
+                        <h4 class="text-muted mt-3">Próximamente</h4>
+                        <p class="text-muted">Sistema completo de gestión de paquetes nutricionales</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

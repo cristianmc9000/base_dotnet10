@@ -1,0 +1,70 @@
+@if (IsVisible)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header @(MessageType switch 
+                {
+                    "warning" => "bg-warning text-dark",
+                    "error" => "bg-danger text-white", 
+                    "success" => "bg-success text-white",
+                    _ => "bg-info text-white"
+                })">
+                    <h5 class="modal-title">
+                        <i class="bi @(MessageType switch 
+                        {
+                            "warning" => "bi-exclamation-triangle",
+                            "error" => "bi-x-circle", 
+                            "success" => "bi-check-circle",
+                            _ => "bi-info-circle"
+                        }) me-2"></i>
+                        @Title
+                    </h5>
+                    <button type="button" class="btn-close @(MessageType == "error" || MessageType == "success" ? "btn-close-white" : "")" @onclick="Hide"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">@Message</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn @(MessageType switch 
+                    {
+                        "warning" => "btn-warning",
+                        "error" => "btn-danger", 
+                        "success" => "btn-success",
+                        _ => "btn-primary"
+                    })" @onclick="Hide">
+                        <i class="bi bi-check me-2"></i>
+                        Aceptar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsVisible { get; set; } = false;
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public string MessageType { get; set; } = "info"; // info, warning, error, success
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    public void Show(string title, string message, string type = "info")
+    {
+        Title = title;
+        Message = message;
+        MessageType = type;
+        IsVisible = true;
+        StateHasChanged();
+    }
+
+    public void Hide()
+    {
+        IsVisible = false;
+        if (OnClose.HasDelegate)
+        {
+            OnClose.InvokeAsync();
+        }
+        StateHasChanged();
+    }
+}

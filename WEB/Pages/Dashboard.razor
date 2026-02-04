@@ -1,0 +1,202 @@
+@page "/dashboard"
+@attribute [Authorize]
+
+<PageTitle>Dashboard - Sistema de Empleadores</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+                <h1 class="display-4">
+                    <i class="bi bi-heart-fill me-3"></i>
+                    Sistema de Gestión de Empleadores
+                </h1>
+                <p class="lead">Plataforma para la administración de subsidios de beneficiarias aseguradas</p>
+                <hr class="my-4">
+                <p>Gestiona empleadores, empleados, beneficiarias y sus subsidios de prenatal y lactancia de manera segura.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-building display-4 text-success"></i>
+                    </div>
+                    <h5 class="card-title">Empleadores</h5>
+                    <p class="card-text">Gestiona las empresas registradas y sus datos de contacto para el programa de subsidios.</p>
+                    <a href="/empleadores" class="btn btn-primary">
+                        <i class="bi bi-arrow-right me-2"></i>Gestionar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-people display-4 text-success"></i>
+                    </div>
+                    <h5 class="card-title">Empleados</h5>
+                    <p class="card-text">Administra la información de los empleados asociados a cada empleador registrado.</p>
+                    <a href="/empleados" class="btn btn-primary">
+                        <i class="bi bi-arrow-right me-2"></i>Gestionar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-heart-fill display-4 text-danger"></i>
+                    </div>
+                    <h5 class="card-title">Beneficiarias</h5>
+                    <p class="card-text">Gestiona las beneficiarias de subsidios de maternidad y lactancia del programa.</p>
+                    <a href="/beneficiarias" class="btn btn-primary">
+                        <i class="bi bi-arrow-right me-2"></i>Gestionar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-calendar-check display-4 text-info"></i>
+                    </div>
+                    <h5 class="card-title">Planificaciones</h5>
+                    <p class="card-text">Planifica y programa las entregas de subsidios y paquetes nutricionales.</p>
+                    <a href="/planificaciones" class="btn btn-primary">
+                        <i class="bi bi-arrow-right me-2"></i>Planificar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-box-seam display-4 text-warning"></i>
+                    </div>
+                    <h5 class="card-title">Paquetes</h5>
+                    <p class="card-text">Administra los paquetes nutricionales y de apoyo para las beneficiarias.</p>
+                    <a href="/paquetes" class="btn btn-secondary">
+                        <i class="bi bi-arrow-right me-2"></i>Ver Paquetes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-check-circle display-4 text-success"></i>
+                    </div>
+                    <h5 class="card-title">Validaciones</h5>
+                    <p class="card-text">Valida y verifica la información de beneficiarias y sus requisitos.</p>
+                    <a href="/validaciones" class="btn btn-secondary">
+                        <i class="bi bi-arrow-right me-2"></i>Validar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="bi bi-unlock display-4 text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Liberaciones</h5>
+                    <p class="card-text">Procesa y libera los subsidios aprobados para las beneficiarias.</p>
+                    <a href="/liberaciones" class="btn btn-secondary">
+                        <i class="bi bi-arrow-right me-2"></i>Liberar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Características del Sistema
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-shield-check display-6 text-success me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Seguridad</h6>
+                                    <p class="mb-0 text-muted">Sistema con autenticación JWT y autorización por roles para proteger la información sensible.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-layers display-6 text-info me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Arquitectura Robusta</h6>
+                                    <p class="mb-0 text-muted">Clean Architecture con CQRS para garantizar escalabilidad y mantenibilidad.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-database display-6 text-warning me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">Base de Datos Confiable</h6>
+                                    <p class="mb-0 text-muted">PostgreSQL con Entity Framework Core y migraciones automáticas para integridad de datos.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-success mb-3">
+                                <i class="bi bi-heart-fill me-2"></i>
+                                Enfoque en el Cuidado Materno-Infantil
+                            </h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Subsidios de maternidad</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Subsidios de lactancia</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Paquetes nutricionales</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Seguimiento personalizado</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3">
+                                <i class="bi bi-gear-fill me-2"></i>
+                                Funcionalidades Avanzadas
+                            </h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>Planificación automatizada</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>Validaciones en tiempo real</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>Reportes detallados</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>Auditoría completa</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

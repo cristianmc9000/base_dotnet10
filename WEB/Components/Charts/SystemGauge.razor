@@ -1,0 +1,262 @@
+@* Medidores de Salud (Gauges) *@
+
+<div class="gauge-container">
+    <div class="gauge-header text-center mb-3">
+        <h6 class="mb-1 fw-bold">@Title</h6>
+        <small class="text-muted">@Subtitle</small>
+    </div>
+
+    <div class="gauge-chart">
+        <svg width="200" height="120" viewBox="0 0 200 120" class="gauge-svg">
+            <defs>
+                <linearGradient id="gauge-gradient-@GaugeId" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#28a745" />
+                    <stop offset="50%" style="stop-color:#ffc107" />
+                    <stop offset="100%" style="stop-color:#dc3545" />
+                </linearGradient>
+            </defs>
+
+            @* Arco de fondo *@
+            <path d="M 30 100 A 70 70 0 0 1 170 100" stroke="#e9ecef" stroke-width="12" fill="none"
+                stroke-linecap="round" />
+
+            @* Arco de progreso *@
+            <path d="@GetProgressArc()" stroke="@GetGaugeColor()" stroke-width="12" fill="none"
+                stroke-linecap="round" />
+            @* Marcadores *@
+            @for (int i = 0; i <= 10; i++)
+            {
+                var angle = -180 + (i * 18); // -180° a 0°
+                var (x1, y1, x2, y2) = GetTickPosition(angle, i % 2 == 0);
+                <line x1="@x1.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                      y1="@y1.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                      x2="@x2.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                      y2="@y2.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" 
+                      stroke="#6c757d" stroke-width="@(i % 2 == 0 ? 2 : 1)" />
+
+                @if (i % 2 == 0)
+                {
+                    var (textX, textY) = GetLabelPosition(angle);
+                    var labelValue = (MaxValue / 10) * i;
+                    <g>
+                        @* <text x="@textX"
+                y="@textY"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                class="gauge-label">
+                @labelValue.ToString("N0")
+                </text> *@
+                        <text x="@textX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                            y="@textY.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" text-anchor="middle"
+                            dominant-baseline="central" class="gauge-label" style="font-family: sans-serif;">
+                            @labelValue.ToString("N0")
+                        </text>
+                    </g>
+                }
+            }
+
+            @* Aguja corregida para Firefox/Chrome *@
+            <g transform="translate(100, 100)">
+                @{
+                    // Calculamos el ángulo: 0% = -180deg (Izquierda), 100% = 0deg (Derecha)
+                    var percentage = Math.Max(0, Math.Min(CurrentValue / MaxValue, 1.0));
+                    var rotationAngle = -180 + (percentage * 180);
+
+                    // Convertimos a string con punto decimal para CSS
+                    var rotationStr = rotationAngle.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+                }
+
+                @* Dibujamos la línea apuntando a la DERECHA (posición 0 grados estándar).
+                Luego la rotamos los grados necesarios.
+                Importante: transition y transform van directos en style para prioridad máxima.
+                *@
+                <line x1="0" y1="0" x2="60" y2="0" stroke="#343a40" stroke-width="3" stroke-linecap="round" style="transform: rotate(@(rotationStr)deg); 
+                             transition: transform 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);" />
+
+                @* Círculo central *@
+                <circle cx="0" cy="0" r="6" fill="#343a40" />
+                <circle cx="0" cy="0" r="3" fill="white" />
+            </g>
+
+        </svg>
+
+        <div class="gauge-value text-center mt-2">
+            <div class="display-6 fw-bold @GetValueClass()">
+                @CurrentValue.ToString(ValueFormat)
+            </div>
+            <small class="text-muted">@Unit</small>
+        </div>
+    </div>
+
+    @if (ShowThresholds)
+    {
+        <div class="gauge-thresholds mt-3">
+            <div class="d-flex justify-content-between small">
+                <span class="text-success">
+                    <i class="bi bi-circle-fill"></i> Óptimo (@WarningThreshold%)
+                </span>
+                <span class="text-warning">
+                    <i class="bi bi-circle-fill"></i> Aceptable (@GoodThreshold-@WarningThreshold%)
+                </span>
+                <span class="text-danger">
+                    <i class="bi bi-circle-fill"></i> Crítico (@GoodThreshold%)
+                </span>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .gauge-container {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        border: 1px solid #e9ecef;
+    }
+
+    .gauge-svg {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .gauge-progress {
+        transition: stroke-dasharray 0.5s ease;
+    }
+
+    @*.gauge-needle{transition:transform0.5sease;transform-origin:00;}*@.gauge-label {
+        font-size: 10px;
+        fill: #6c757d;
+        font-weight: 500;
+    }
+
+    .value-excellent {
+        color: #28a745;
+    }
+
+    .value-good {
+        color: #17a2b8;
+    }
+
+    .value-warning {
+        color: #ffc107;
+    }
+
+    .value-critical {
+        color: #dc3545;
+    }
+
+    .gauge-thresholds {
+        border-top: 1px solid #e9ecef;
+        padding-top: 15px;
+    }
+</style>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Subtitle { get; set; } = "";
+    [Parameter] public double CurrentValue { get; set; }
+    [Parameter] public double MaxValue { get; set; } = 100;
+    [Parameter] public string Unit { get; set; } = "%";
+    [Parameter] public string ValueFormat { get; set; } = "N1";
+    [Parameter] public double GoodThreshold { get; set; } = 30;
+    [Parameter] public double WarningThreshold { get; set; } = 70;
+    [Parameter] public bool ShowThresholds { get; set; } = true;
+    [Parameter] public int GaugeId { get; set; } = 1;
+
+    protected override void OnInitialized()
+    {
+        @* CurrentValue = 95; *@
+    }
+    @* private string GetGaugeColor()
+{
+return CurrentValue switch
+{
+var v when v <= GoodThreshold => "#28a745",
+var v when v <= WarningThreshold => "#ffc107",
+_ => "#dc3545"
+};
+} *@
+    private string GetGaugeColor()
+    {
+        return CurrentValue switch
+        {
+            var v when v >= WarningThreshold => "#28a745", // > 98 es Verde (Óptimo)
+            var v when v >= GoodThreshold => "#ffc107", // 95 a 98 es Amarillo (Aceptable)
+            _ => "#dc3545" // < 95 es Rojo (Crítico)
+        };
+    }
+
+    @* private string GetValueClass()
+    {
+        return CurrentValue switch
+        {
+        var v when v <= GoodThreshold => "value-excellent",
+        var v when v <= WarningThreshold => "value-warning",
+        _ => "value-critical"
+    };
+    } *@
+    private string GetValueClass()
+    {
+        return CurrentValue switch
+        {
+            var v when v >= WarningThreshold => "value-excellent", // Clase verde
+            var v when v >= GoodThreshold => "value-warning", // Clase amarilla
+            _ => "value-critical" // Clase roja
+        };
+    }
+    private string GetProgressArc()
+    {
+        // Evitamos que el porcentaje sea exactamente 0 o 1 para prevenir errores de división/renderizado
+        var percentage = Math.Max(0.001, Math.Min(CurrentValue / MaxValue, 0.999));
+        var angle = -180 + (percentage * 180);
+
+        var radian = angle * Math.PI / 180;
+        var endX = 100 + 70 * Math.Cos(radian);
+        var endY = 100 + 70 * Math.Sin(radian);
+
+        var largeArc = percentage > 0.5 ? 1 : 0;
+
+        // Usamos InvariantCulture para asegurar que el separador sea siempre punto (.) y no coma (,)
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture,
+        "M 30 100 A 70 70 0 {0} 1 {1:F2} {2:F2}", largeArc, endX, endY);
+    }
+    private (double x1, double y1, double x2, double y2) GetTickPosition(double angle, bool isMain)
+    {
+        var radian = angle * Math.PI / 180;
+        var outerRadius = 70;
+        var innerRadius = isMain ? 60 : 65;
+
+        var x1 = 100 + innerRadius * Math.Cos(radian);
+        var y1 = 100 + innerRadius * Math.Sin(radian);
+        var x2 = 100 + outerRadius * Math.Cos(radian);
+        var y2 = 100 + outerRadius * Math.Sin(radian);
+
+        return (x1, y1, x2, y2);
+    }
+
+    private (double x, double y) GetLabelPosition(double angle)
+    {
+        var radian = angle * Math.PI / 180;
+        var radius = 50;
+
+        var x = 100 + radius * Math.Cos(radian);
+        var y = 100 + radius * Math.Sin(radian);
+
+        return (x, y);
+    }
+
+    private double GetNeedleX()
+    {
+        var percentage = Math.Min(CurrentValue / MaxValue, 1.0);
+        var angle = -180 + (percentage * 180);
+        return 60 * Math.Cos(angle * Math.PI / 180);
+    }
+
+    private double GetNeedleY()
+    {
+        var percentage = Math.Min(CurrentValue / MaxValue, 1.0);
+        var angle = -180 + (percentage * 180);
+        return 60 * Math.Sin(angle * Math.PI / 180);
+    }
+}

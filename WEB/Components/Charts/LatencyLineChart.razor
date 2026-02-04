@@ -1,0 +1,213 @@
+@using BlazorBootstrap
+@* Gráfico de Líneas de Latencia usando Blazor Bootstrap *@
+
+<div class="latency-line-chart-container">
+    <div class="chart-header d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h6 class="mb-0 fw-bold">@SystemName - Tendencias de Latencia</h6>
+            <small class="text-muted">Gráfico de líneas interactivo con Blazor Bootstrap</small>
+        </div>
+        <div class="status-indicators">
+            <div class="d-flex gap-3">
+                <div class="status-item">
+                    <span class="status-dot @(IsWebUp ? "status-up" : "status-down")"></span>
+                    <small class="fw-bold">WEB</small>
+                    <small class="text-muted">(@CurrentLatency.ToString("N0")ms)</small>
+                </div>
+                @if (HasApi)
+                {
+                    <div class="status-item">
+                        <span class="status-dot @(IsApiUp ? "status-up" : "status-down")"></span>
+                        <small class="fw-bold">API</small>
+                        <small class="text-muted">(@CurrentApiLatency.ToString("N0")ms)</small>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="chart-container">
+        <div class="container-fluid">
+            <LineChart @ref="lineChart" Class="w-100" />
+        </div>
+    </div>
+    
+    <div class="chart-stats mt-3">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <small class="text-muted">Latencia Actual WEB</small>
+                    <div class="stat-value d-flex align-items-center gap-2">
+                        <span class="status-dot @(IsWebUp ? "status-up" : "status-down")"></span>
+                        <span class="@(IsWebUp ? "text-primary" : "text-danger")">
+                            @(IsWebUp ? CurrentLatency.ToString("N0") + "ms" : "OFFLINE")
+                        </span>
+                    </div>
+                </div>
+            </div>
+            @if (HasApi)
+            {
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <small class="text-muted">Latencia Actual API</small>
+                        <div class="stat-value d-flex align-items-center gap-2">
+                            <span class="status-dot @(IsApiUp ? "status-up" : "status-down")"></span>
+                            <span class="@(IsApiUp ? "text-success" : "text-danger")">
+                                @(IsApiUp ? CurrentApiLatency.ToString("N0") + "ms" : "OFFLINE")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <small class="text-muted">Promedio WEB</small>
+                    <div class="stat-value text-info">@AverageLatency.ToString("N0")ms</div>
+                </div>
+            </div>
+            @if (HasApi)
+            {
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <small class="text-muted">Promedio API</small>
+                        <div class="stat-value text-info">@AverageApiLatency.ToString("N0")ms</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string SystemName { get; set; } = "";
+    [Parameter] public int SystemId { get; set; }
+    [Parameter] public List<double> LatencyPoints { get; set; } = new();
+    [Parameter] public List<double> ApiLatencyPoints { get; set; } = new();
+    [Parameter] public List<bool> StatusPoints { get; set; } = new();
+    [Parameter] public List<bool> ApiStatusPoints { get; set; } = new();
+    [Parameter] public double CurrentLatency { get; set; }
+    [Parameter] public double CurrentApiLatency { get; set; } = 0;
+    [Parameter] public double AverageLatency { get; set; }
+    [Parameter] public double AverageApiLatency { get; set; } = 0;
+    [Parameter] public bool HasApi { get; set; } = false;
+    [Parameter] public bool IsWebUp { get; set; } = true;
+    [Parameter] public bool IsApiUp { get; set; } = true;
+
+    private BlazorBootstrap.LineChart lineChart = default!;
+    private LineChartOptions lineChartOptions = default!;
+    private ChartData chartData = default!;
+    private Random random = new();
+
+    private double MinLatency => LatencyPoints.Any() ? LatencyPoints.Min() : 0;
+    private double MaxLatency => LatencyPoints.Any() ? LatencyPoints.Max() : 0;
+
+    protected override void OnInitialized()
+    {
+        chartData = new ChartData 
+        { 
+            Labels = GetTimeLabels(), 
+            Datasets = GetDatasets() 
+        };
+        
+        lineChartOptions = new LineChartOptions
+        {
+            Responsive = true,
+            Interaction = new Interaction { Mode = InteractionMode.Index, Intersect = false }
+        };
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await lineChart.InitializeAsync(chartData, lineChartOptions);
+        }
+    }
+
+    private List<string> GetTimeLabels()
+    {
+        var labels = new List<string>();
+        var now = DateTime.Now;
+        
+        // Generar 6 etiquetas de tiempo
+        for (int i = 5; i >= 0; i--)
+        {
+            var time = now.AddMinutes(-i * 5);
+            labels.Add(time.ToString("HH:mm"));
+        }
+        
+        return labels;
+    }
+
+    private List<IChartDataset> GetDatasets()
+    {
+        var datasets = new List<IChartDataset>();
+
+        // Dataset para WEB
+        var webData = LatencyPoints.Any() && LatencyPoints.Count >= 6 ? 
+            LatencyPoints.Take(6).Select(x => (double?)x).ToList() : 
+            GetSampleWebData();
+
+        var webDataset = new LineChartDataset
+        {
+            Label = $"WEB {(IsWebUp ? "✓" : "✗")}",
+            Data = webData,
+            BackgroundColor = IsWebUp ? "rgba(23, 162, 184, 0.2)" : "rgba(220, 53, 69, 0.2)",
+            BorderColor = IsWebUp ? "rgba(23, 162, 184, 1)" : "rgba(220, 53, 69, 1)",
+            BorderWidth = IsWebUp ? 2 : 3,
+            Fill = true,
+            Tension = 0.4,
+            BorderDash = IsWebUp ? new List<double>() : new List<double> { 5, 5 }
+        };
+        datasets.Add(webDataset);
+
+        // Dataset para API (si existe)
+        if (HasApi)
+        {
+            var apiData = ApiLatencyPoints.Any() && ApiLatencyPoints.Count >= 6 ? 
+                ApiLatencyPoints.Take(6).Select(x => (double?)x).ToList() : 
+                GetSampleApiData();
+
+            var apiDataset = new LineChartDataset
+            {
+                Label = $"API {(IsApiUp ? "✓" : "✗")}",
+                Data = apiData,
+                BackgroundColor = IsApiUp ? "rgba(40, 167, 69, 0.2)" : "rgba(255, 193, 7, 0.2)",
+                BorderColor = IsApiUp ? "rgba(40, 167, 69, 1)" : "rgba(255, 193, 7, 1)",
+                BorderWidth = IsApiUp ? 2 : 3,
+                Fill = true,
+                Tension = 0.4,
+                BorderDash = IsApiUp ? new List<double>() : new List<double> { 5, 5 }
+            };
+            datasets.Add(apiDataset);
+        }
+
+        return datasets;
+    }
+
+    private List<double?> GetSampleWebData()
+    {
+        return new List<double?> 
+        { 
+            random.Next(50, 200), 
+            random.Next(60, 180), 
+            random.Next(40, 220), 
+            random.Next(70, 190), 
+            random.Next(55, 210), 
+            CurrentLatency > 0 ? CurrentLatency : random.Next(80, 160) 
+        };
+    }
+
+    private List<double?> GetSampleApiData()
+    {
+        return new List<double?> 
+        { 
+            random.Next(30, 120), 
+            random.Next(40, 100), 
+            random.Next(25, 140), 
+            random.Next(50, 110), 
+            random.Next(35, 130), 
+            CurrentApiLatency > 0 ? CurrentApiLatency : random.Next(60, 90) 
+        };
+    }
+}

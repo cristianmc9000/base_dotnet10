@@ -1,0 +1,202 @@
+@page "/reportes"
+@attribute [Authorize]
+
+<PageTitle>Reportes - Sistema de Empleadores</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-graph-up me-3 text-info"></i>
+                    Centro de Reportes
+                </h2>
+                <button class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Nuevo Reporte
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-people-fill display-4 text-primary mb-3"></i>
+                    <h5 class="card-title">Reportes de Beneficiarias</h5>
+                    <p class="card-text">Estadísticas y análisis de beneficiarias del programa.</p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary">Generar Reporte</button>
+                        <button class="btn btn-outline-primary btn-sm">Ver Histórico</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-cash-stack display-4 text-success mb-3"></i>
+                    <h5 class="card-title">Reportes Financieros</h5>
+                    <p class="card-text">Análisis de subsidios otorgados y presupuestos.</p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success">Generar Reporte</button>
+                        <button class="btn btn-outline-success btn-sm">Ver Histórico</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-building display-4 text-warning mb-3"></i>
+                    <h5 class="card-title">Reportes de Empleadores</h5>
+                    <p class="card-text">Estadísticas de empleadores y empleados registrados.</p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-warning">Generar Reporte</button>
+                        <button class="btn btn-outline-warning btn-sm">Ver Histórico</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-box-seam display-4 text-info mb-3"></i>
+                    <h5 class="card-title">Reportes de Paquetes</h5>
+                    <p class="card-text">Análisis de distribución de paquetes nutricionales.</p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-info">Generar Reporte</button>
+                        <button class="btn btn-outline-info btn-sm">Ver Histórico</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-check display-4 text-danger mb-3"></i>
+                    <h5 class="card-title">Reportes de Entregas</h5>
+                    <p class="card-text">Seguimiento y análisis de entregas programadas.</p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-danger">Generar Reporte</button>
+                        <button class="btn btn-outline-danger btn-sm">Ver Histórico</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-shield-check display-4 text-secondary mb-3"></i>
+                    <h5 class="card-title">Reportes de Auditoría</h5>
+                    <p class="card-text">Logs de sistema y auditoría de operaciones.</p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-secondary">Generar Reporte</button>
+                        <button class="btn btn-outline-secondary btn-sm">Ver Histórico</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Reportes Recientes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Reporte</th>
+                                    <th>Tipo</th>
+                                    <th>Fecha</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Beneficiarias Enero 2026</td>
+                                    <td><span class="badge bg-primary">Beneficiarias</span></td>
+                                    <td>28/01/2026</td>
+                                    <td><span class="badge bg-success">Completado</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-download"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Subsidios Diciembre 2025</td>
+                                    <td><span class="badge bg-success">Financiero</span></td>
+                                    <td>27/01/2026</td>
+                                    <td><span class="badge bg-warning">Procesando</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-secondary" disabled>
+                                            <i class="bi bi-hourglass-split"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Empleadores Activos</td>
+                                    <td><span class="badge bg-warning">Empleadores</span></td>
+                                    <td>26/01/2026</td>
+                                    <td><span class="badge bg-success">Completado</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-download"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-gear me-2"></i>
+                        Configuración de Reportes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Módulo en Desarrollo</strong><br>
+                        Esta sección permitirá generar reportes detallados del sistema.
+                        Funcionalidades incluirán:
+                        <ul class="mt-2 mb-0">
+                            <li>Reportes automáticos programados</li>
+                            <li>Dashboards interactivos</li>
+                            <li>Exportación a Excel/PDF</li>
+                            <li>Gráficos y visualizaciones</li>
+                            <li>Filtros avanzados</li>
+                            <li>Reportes personalizados</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="text-center py-3">
+                        <i class="bi bi-graph-up display-4 text-muted"></i>
+                        <h6 class="text-muted mt-2">Próximamente</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
